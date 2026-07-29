@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Become a Math Detective! — PEMDAS Interactive Lesson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#2E5CE0;
+    --navy-light:#4C7AFF;
+    --navy-shadow:#1E3FA3;
+    --gold:#FFC93C;
+    --gold-shadow:#E0A400;
+    --paper:#EEF2FF;
+    --card:#FFFFFF;
+    --ink:#26324A;
+    --muted:#6B7591;
+    --purple:#A66BFF; --purple-shadow:#7C43D6;
+    --teal:#16C79A; --teal-shadow:#0E9A78;
+    --orange:#FF9F45; --orange-shadow:#E67E22;
+    --coral:#FF6B6B; --coral-shadow:#E44B4B;
+    --green:#35C46A; --green-shadow:#279650; --green-bg:#E4FBEC;
+    --red:#FF5C5C; --red-bg:#FFEBEB;
+    --shadow: 0 10px 26px rgba(46,92,224,0.14);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Nunito', 'Segoe UI', Roboto, sans-serif;
+    background:
+      radial-gradient(circle at 8% 12%, rgba(166,107,255,0.08) 0, transparent 40%),
+      radial-gradient(circle at 92% 85%, rgba(255,159,69,0.10) 0, transparent 40%),
+      var(--paper);
+    color:var(--ink);
+    font-size:16.5px;
+  }
+  h1,h2,h3,.btn,.title,.heading,.brand,.letter,.stair-block,.step-num,.card-badge,.counter,.answer-pill,.score-banner .big{
+    font-family:'Fredoka','Nunito',sans-serif;
+  }
+  #app{
+    max-width:760px;
+    margin:0 auto;
+    padding:20px 18px 90px;
+    min-height:100vh;
+  }
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:16px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-weight:600;
+    color:var(--navy);
+    font-size:17px;
+  }
+  .brand .badge-icon{
+    width:38px;height:38px;border-radius:50%;
+    background:var(--navy);
+    box-shadow:0 4px 0 var(--navy-shadow);
+    color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:19px;
+    animation:bob 2.6s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg);}50%{transform:translateY(-4px) rotate(4deg);}}
+  .counter{
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--navy);
+    background:var(--card);
+    padding:7px 14px;
+    border-radius:20px;
+    box-shadow: var(--shadow);
+  }
+  .dots{
+    display:flex;
+    gap:7px;
+    justify-content:center;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+  }
+  .dot{
+    width:13px;height:13px;border-radius:50%;
+    background:#D7DEF7;
+    cursor:pointer;
+    border:2px solid transparent;
+    transition:.15s;
+    user-select:none;
+    -webkit-user-select:none;
+    -moz-user-select:none;
+  }
+  .dot.visited{background:var(--gold);}
+  .dot.current{background:var(--navy); transform:scale(1.3);}
+
+  .screen{display:none;}
+  .screen.active{display:block; animation: fadeIn .3s ease;}
+  .reveal-part{display:none;}
+  .reveal-part.show{display:block; animation:fadeIn .35s ease;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+  @keyframes popIn{0%{transform:scale(.85); opacity:0;}70%{transform:scale(1.04);}100%{transform:scale(1); opacity:1;}}
+
+  .card{
+    background:var(--card);
+    border-radius:26px;
+    box-shadow:var(--shadow);
+    padding:30px 26px;
+    position:relative;
+    overflow:hidden;
+    border:3px solid #E4E9FA;
+  }
+  .card-badge{
+    position:absolute;
+    top:0; left:0;
+    background:var(--gold);
+    color:var(--navy);
+    font-weight:700;
+    font-size:15px;
+    padding:7px 18px 8px 16px;
+    border-bottom-right-radius:18px;
+  }
+  .card-inner{margin-top:16px;}
+
+  h1.title{
+    font-size:30px;
+    font-weight:600;
+    color:var(--navy);
+    margin:8px 0 10px;
+    text-align:center;
+  }
+  h2.heading{
+    font-size:23px;
+    font-weight:600;
+    color:var(--navy);
+    margin:0 0 16px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  p.lead{font-size:16.5px; color:var(--ink); line-height:1.6; font-weight:600;}
+  p.muted{color:var(--muted); font-size:14.5px; font-weight:600;}
+  .center{text-align:center;}
+  .emoji-huge{font-size:72px; text-align:center; margin:4px 0 10px; animation:bob 3s ease-in-out infinite;}
+
+  .btn{
+    display:inline-block;
+    border:none;
+    background:var(--navy);
+    color:#fff;
+    font-weight:600;
+    font-size:16px;
+    padding:13px 26px;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow:0 5px 0 var(--navy-shadow);
+    transition:transform .08s ease, box-shadow .08s ease, background .15s;
+    user-select:none;
+    -webkit-user-select:none;
+    -moz-user-select:none;
+  }
+  .btn:hover{background:var(--navy-light);}
+  .btn:active{transform:translateY(3px); box-shadow:0 2px 0 var(--navy-shadow);}
+  .btn:disabled{background:#C3CAE6; box-shadow:0 5px 0 #A6AECF; cursor:not-allowed; transform:none;}
+  .btn-gold{background:var(--gold); color:var(--navy); box-shadow:0 5px 0 var(--gold-shadow);}
+  .btn-gold:hover{background:#ffd35c;}
+  .btn-gold:active{box-shadow:0 2px 0 var(--gold-shadow);}
+  .btn-outline{
+    background:#fff;
+    color:var(--navy);
+    border:3px solid var(--navy);
+    box-shadow:0 5px 0 #C3CAE6;
+    padding:10px 24px;
+  }
+  .btn-outline:hover{background:#EEF2FF;}
+  .btn-outline:active{transform:translateY(3px); box-shadow:0 2px 0 #C3CAE6;}
+  .btn-sm{padding:9px 18px; font-size:14px;}
+
+  .nav-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    max-width:760px;
+    margin:24px auto 0;
+    padding:0 2px;
+  }
+
+  /* Staircase visual (screen 2) */
+  .staircase-wrap{
+    display:flex;
+    justify-content:center;
+    align-items:flex-end;
+    margin:18px 0 22px;
+  }
+  .staircase{
+    display:flex;
+    align-items:flex-end;
+    gap:8px;
+  }
+  .stair-block{
+    width:68px;
+    border-radius:14px 14px 0 0;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding-top:10px;
+    color:#fff;
+    font-weight:700;
+    font-size:19px;
+    position:relative;
+    box-shadow: inset 0 -8px 0 rgba(0,0,0,0.12);
+  }
+  .stair-block.h1{height:64px;}
+  .stair-block.h2{height:98px;}
+  .stair-block.h3{height:132px;}
+  .stair-block.h4{height:166px;}
+  .stair-climber{
+    position:absolute;
+    top:-38px; left:50%;
+    transform:translateX(-50%);
+    font-size:32px;
+    animation:bob 2.2s ease-in-out infinite;
+  }
+  .stair-climber.hop{
+    animation:climberHop 0.6s ease;
+  }
+  @keyframes climberHop{
+    0%{transform:translateX(-50%) translateY(-4px) scale(1);}
+    40%{transform:translateX(-50%) translateY(-22px) scale(1.12);}
+    100%{transform:translateX(-50%) translateY(0) scale(1);}
+  }
+  .legend-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  @media (max-width:480px){ .legend-grid{grid-template-columns:1fr;} }
+  .legend-chip{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    background:#F6F8FF;
+    border-radius:14px;
+    padding:11px 13px;
+    font-size:13.5px;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .legend-chip .dot2{width:15px;height:15px;border-radius:50%; flex-shrink:0;}
+
+  /* PEMDAS cascading stair-list (screen 4) */
+  .stair-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    border-radius:16px;
+    padding:14px 18px;
+    margin-bottom:12px;
+    color:#fff;
+    box-shadow:0 4px 0 rgba(0,0,0,0.1);
+  }
+  .stair-row .step-num{
+    width:22px;height:22px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.9);
+    color:var(--ink);
+    font-size:12px;
+    font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .stair-row .letter{
+    font-size:19px;
+    font-weight:700;
+    width:42px; height:42px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.28);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .stair-row .txt strong{display:block; font-size:15px; font-weight:700;}
+  .stair-row .txt span{font-size:13px; opacity:.95; font-weight:600;}
+  .row-p{background:var(--purple);}
+  .row-e{background:var(--teal);}
+  .row-md{background:var(--orange);}
+  .row-as{background:var(--coral);}
+
+  /* Think about it */
+  .expr-big{
+    text-align:center;
+    font-size:36px;
+    font-weight:700;
+    color:var(--navy);
+    margin:10px 0 20px;
+    font-family:'Fredoka',sans-serif;
+  }
+  .compare-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin-bottom:18px;
+  }
+  @media (max-width:520px){ .compare-grid{grid-template-columns:1fr;} }
+  .compare-card{
+    border-radius:18px;
+    padding:16px;
+    background:#F6F8FF;
+    border:3px solid #E1E7FA;
+    text-align:center;
+  }
+  .compare-card .lbl{font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.03em;}
+  .compare-card .math{font-size:16px; margin-top:8px; line-height:1.7; color:var(--ink); font-weight:700;}
+  .choice-row{display:flex; gap:12px; justify-content:center; margin-top:12px; flex-wrap:wrap;}
+  .reveal-box{
+    margin-top:18px;
+    padding:16px 18px;
+    border-radius:16px;
+    background:var(--green-bg);
+    border:3px solid var(--green);
+    color:#1c5c30;
+    font-size:15px;
+    font-weight:600;
+    line-height:1.55;
+    display:none;
+    animation:popIn .3s ease;
+  }
+  .reveal-box.show{display:block;}
+
+  /* Step-through examples */
+  .step-line{
+    display:none;
+    padding:13px 16px;
+    border-radius:14px;
+    background:#F6F8FF;
+    margin-bottom:10px;
+    font-size:15.5px;
+    font-weight:600;
+    border-left:6px solid var(--navy);
+  }
+  .step-line.show{display:block; animation:popIn .3s ease;}
+  .step-line b{color:var(--navy);}
+  .step-line b.step-label-p, .solution-box b.step-label-p, b.step-label-p{color:var(--purple) !important; text-decoration:underline; text-decoration-thickness:2.5px; text-underline-offset:3px;}
+  .step-line b.step-label-e, .solution-box b.step-label-e, b.step-label-e{color:var(--teal) !important; text-decoration:underline; text-decoration-thickness:2.5px; text-underline-offset:3px;}
+  .step-line b.step-label-md, .solution-box b.step-label-md, b.step-label-md{color:var(--orange) !important; text-decoration:underline; text-decoration-thickness:2.5px; text-underline-offset:3px;}
+  .step-line b.step-label-as, .solution-box b.step-label-as, b.step-label-as{color:var(--coral) !important; text-decoration:underline; text-decoration-thickness:2.5px; text-underline-offset:3px;}
+  .plain-step{font-size:15.5px; font-weight:600; padding:8px 4px; margin:0 0 10px; color:var(--ink);}
+
+  /* PEMDAS reference sidebar (pages 5-7) */
+  .pemdas-sidebar{
+    position:fixed;
+    left:16px;
+    top:50%;
+    transform:translateY(-50%);
+    display:none;
+    flex-direction:column;
+    gap:9px;
+    background:#fff;
+    border-radius:18px;
+    padding:14px 9px;
+    box-shadow:var(--shadow);
+    border:3px solid #E4E9FA;
+    z-index:50;
+  }
+  .pemdas-sidebar.visible{display:flex;}
+  .sidebar-word{
+    width:42px; height:42px;
+    border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:700; font-size:18px;
+    position:relative;
+    cursor:default;
+  }
+  .sidebar-word .sidebar-full{
+    position:absolute;
+    left:50px;
+    top:50%; transform:translateY(-50%);
+    white-space:nowrap;
+    background:var(--ink);
+    color:#fff;
+    font-size:12px;
+    font-weight:600;
+    padding:5px 9px;
+    border-radius:8px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .15s;
+  }
+  .sidebar-word:hover .sidebar-full{opacity:1;}
+  @media (max-width:1050px){
+    .pemdas-sidebar{display:none !important;}
+  }
+  .answer-pill{
+    display:inline-block;
+    margin-top:8px;
+    background:var(--green);
+    color:#fff;
+    font-weight:700;
+    padding:9px 22px;
+    border-radius:999px;
+    font-size:16px;
+    box-shadow:0 4px 0 var(--green-shadow);
+    animation:popIn .3s ease;
+  }
+
+  /* Practice problems */
+  .problem{
+    background:#F6F8FF;
+    border-radius:18px;
+    padding:18px 20px;
+    margin-bottom:18px;
+    border:3px solid #E1E7FA;
+  }
+  .problem .num{
+    display:inline-flex;
+    width:28px; height:28px;
+    border-radius:50%;
+    background:var(--navy);
+    color:#fff;
+    font-weight:700;
+    font-size:13px;
+    align-items:center;
+    justify-content:center;
+    margin-right:9px;
+    font-family:'Fredoka',sans-serif;
+  }
+  .problem .expr{font-size:19px; font-weight:700; color:var(--ink);}
+  .answer-row{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    margin-top:14px;
+    flex-wrap:wrap;
+  }
+  .answer-row input[type=text]{
+    width:104px;
+    padding:11px 12px;
+    font-size:17px;
+    border-radius:12px;
+    border:3px solid #C9D3F2;
+    text-align:center;
+    font-weight:700;
+    color:var(--navy);
+    font-family:'Fredoka',sans-serif;
+  }
+  .answer-row input[type=text]:focus{outline:none; border-color:var(--navy);}
+  .feedback{
+    margin-top:12px;
+    padding:11px 16px;
+    border-radius:14px;
+    font-size:14.5px;
+    font-weight:700;
+    display:none;
+  }
+  .feedback.show{display:block; animation:popIn .25s ease;}
+  .feedback.correct{background:var(--green-bg); color:#1c5c30; border:3px solid var(--green);}
+  .feedback.incorrect{background:var(--red-bg); color:#8a2e2e; border:3px solid var(--red);}
+  .link-btn{
+    background:none; border:none;
+    color:var(--navy);
+    font-weight:700;
+    font-size:13.5px;
+    text-decoration:underline;
+    cursor:pointer;
+    padding:0;
+    margin-top:10px;
+  }
+  .solution-box{
+    display:none;
+    margin-top:10px;
+    padding:12px 16px;
+    background:#FFF6E0;
+    border:3px dashed var(--gold);
+    border-radius:14px;
+    font-size:13.5px;
+    font-weight:600;
+    line-height:1.5;
+  }
+  .solution-box.show{display:block; animation:popIn .25s ease;}
+
+  /* Quiz */
+  .quiz-q{
+    background:#F6F8FF;
+    border-radius:18px;
+    padding:18px 20px;
+    margin-bottom:18px;
+    border:3px solid #E1E7FA;
+  }
+  .quiz-q .qtext{font-weight:700; font-size:16px; margin-bottom:12px; font-family:'Fredoka',sans-serif;}
+  .opt{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:#fff;
+    border:3px solid #D7DEF7;
+    border-radius:14px;
+    padding:11px 16px;
+    margin-bottom:9px;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .opt:hover{border-color:var(--navy);}
+  .opt.selected{border-color:var(--navy); background:#EBF0FF;}
+  .opt.correct-answer{border-color:var(--green); background:var(--green-bg); font-weight:700;}
+  .opt.wrong-answer{border-color:var(--red); background:var(--red-bg); font-weight:700;}
+  .opt:disabled{cursor:default;}
+  .quiz-explain{
+    display:none;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--muted);
+    margin-top:6px;
+    padding-left:2px;
+  }
+  .quiz-explain.show{display:block;}
+
+  .score-banner{
+    text-align:center;
+    padding:20px;
+    border-radius:20px;
+    background:var(--navy);
+    color:#fff;
+    margin-bottom:18px;
+    animation:popIn .35s ease;
+  }
+  .score-banner .big{font-size:42px; font-weight:700; color:var(--gold);}
+  .score-banner .msg{font-size:15.5px; margin-top:6px; font-weight:600;}
+
+  .trophy{font-size:76px; text-align:center; margin:6px 0 14px; animation:bob 2.6s ease-in-out infinite;}
+  .footprints{text-align:center; font-size:22px; letter-spacing:12px; opacity:.55; margin-top:8px;}
+
+  .goal-box{
+    background:#EEF2FF;
+    border:3px solid var(--navy);
+    padding:14px 18px;
+    border-radius:16px;
+    font-size:15.5px;
+    font-weight:700;
+    margin-bottom:20px;
+  }
+
+  .mnemonic-box{
+    margin-top:22px;
+    background:#FFF8E7;
+    border:3px dashed var(--gold);
+    border-radius:18px;
+    padding:18px 18px 16px;
+    text-align:center;
+  }
+  .mnemonic-title{font-weight:700; color:var(--navy); font-size:15.5px; margin-bottom:12px;}
+  .mnemonic-row{display:flex; flex-wrap:wrap; gap:8px; justify-content:center;}
+  .mnemonic-word{
+    padding:8px 15px;
+    border-radius:999px;
+    color:#fff;
+    font-weight:700;
+    font-size:14px;
+    box-shadow:0 3px 0 rgba(0,0,0,0.15);
+  }
+  .mnemonic-word .first-letter{text-decoration:underline; font-size:17px;}
+  .word-p{background:var(--purple);}
+  .word-e{background:var(--teal);}
+  .word-md{background:var(--orange);}
+  .word-as{background:var(--coral);}
+  .mnemonic-caption{margin-top:13px; font-size:13.5px; color:var(--muted); font-weight:600;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="topbar">
+    <div class="brand"><span class="badge-icon">🔍</span> Math Detective</div>
+    <div class="counter" id="counter">Screen 1 of 10</div>
+  </div>
+
+  <div class="dots" id="dots"></div>
+
+  <div class="pemdas-sidebar" id="pemdasSidebar">
+    <div class="sidebar-word word-p">P<span class="sidebar-full">Please</span></div>
+    <div class="sidebar-word word-e">E<span class="sidebar-full">Excuse</span></div>
+    <div class="sidebar-word word-md">M<span class="sidebar-full">My</span></div>
+    <div class="sidebar-word word-md">D<span class="sidebar-full">Dear</span></div>
+    <div class="sidebar-word word-as">A<span class="sidebar-full">Aunt</span></div>
+    <div class="sidebar-word word-as">S<span class="sidebar-full">Sally</span></div>
+  </div>
+
+  <!-- SCREEN 1: Title -->
+  <section class="screen active" data-screen="0">
+    <div class="card">
+      <div class="card-badge">1</div>
+      <div class="card-inner">
+        <div class="emoji-huge">🕵️‍♂️🔍</div>
+        <h1 class="title">Become a Math Detective!</h1>
+        <p class="lead center" style="font-style:italic; color:var(--muted); margin-top:-6px;">Evaluating Numerical Expressions with Parentheses, Brackets, or Braces</p>
+        <p class="lead center">Today we will solve math clues using the <strong>Order of Operations</strong>.</p>
+        <p class="lead center" style="color:var(--navy);">Let's solve the mystery together! 🌟</p>
+        <div class="footprints">👣 👣 👣 👣</div>
+        <div class="center" style="margin-top:22px;">
+          <button class="btn btn-gold" onclick="goTo(1)">Start the Case →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: Today's Goal -->
+  <section class="screen" data-screen="1">
+    <div class="card">
+      <div class="card-badge">2</div>
+      <div class="card-inner">
+        <h2 class="heading">🎯 Today's Goal</h2>
+        <div class="goal-box">💡 I can evaluate numerical expressions using the <strong>order of operations</strong>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: Think About It -->
+  <section class="screen" data-screen="2">
+    <div class="card">
+      <div class="card-badge">3</div>
+      <div class="card-inner">
+        <h2 class="heading">🤔 Think About It</h2>
+        <p class="lead">💭 Why do these answers look different?</p>
+        <div class="expr-big">2 + 3 × 4</div>
+
+        <div class="reveal-part" id="think-part1">
+          <div class="compare-grid">
+            <div class="compare-card">
+              <div class="lbl">Left to right</div>
+              <div class="math">(2 + 3) × 4<br>= 5 × 4<br><strong>= 20</strong></div>
+            </div>
+            <div class="compare-card">
+              <div class="lbl">Order of operations ✅</div>
+              <div class="math">2 + (3 × 4)<br>
+                <b class="step-label-md">Step 1 — Multiply:</b> 3 × 4 = 12<br>
+                <b class="step-label-as">Step 2 — Add:</b> 2 + 12 = 14<br>
+                <strong>Answer: 14</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal-part" id="think-part2">
+          <p class="lead center">Which one do you think is mathematically correct? 🔎</p>
+          <div class="choice-row">
+            <button class="btn btn-outline" onclick="thinkChoice(20)">Answer: 20</button>
+            <button class="btn btn-outline" onclick="thinkChoice(14)">Answer: 14</button>
+          </div>
+          <div class="reveal-box" id="thinkReveal"></div>
+        </div>
+
+        <div class="center" style="margin-top:18px;">
+          <button class="btn btn-outline btn-sm" id="think-btn" onclick="stepReveal('think')">Reveal Next 👉</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: PEMDAS -->
+  <section class="screen" data-screen="3">
+    <div class="card">
+      <div class="card-badge">4</div>
+      <div class="card-inner">
+        <h2 class="heading">⭐ PEMDAS: The Order of Operations</h2>
+        <p class="muted" style="margin-bottom:14px;">Follow the steps in order, like a detective going down a staircase to search for clues! Remember: <strong style="color:var(--navy);">Please Excuse My Dear Aunt Sally</strong></p>
+
+        <div class="staircase-wrap">
+          <div class="staircase">
+            <div class="stair-block h4 row-p" id="stairP">P<span class="stair-climber" id="stairClimber">🕵️‍♂️</span></div>
+            <div class="stair-block h3 row-e" id="stairE">E</div>
+            <div class="stair-block h2 row-md" id="stairMD">MD</div>
+            <div class="stair-block h1 row-as" id="stairAS">AS</div>
+          </div>
+        </div>
+
+        <div class="reveal-part" id="pemdas-part1">
+          <p class="plain-step"><b class="step-label-p">P — Parentheses ( ):</b> Solve inside parentheses first.</p>
+        </div>
+        <div class="reveal-part" id="pemdas-part2">
+          <p class="plain-step"><b class="step-label-e">E — Exponents:</b> Evaluate exponents. Example: 2³</p>
+        </div>
+        <div class="reveal-part" id="pemdas-part3">
+          <p class="plain-step"><b class="step-label-md">MD — Multiplication or Division:</b> Do these left to right: × ÷</p>
+        </div>
+        <div class="reveal-part" id="pemdas-part4">
+          <p class="plain-step"><b class="step-label-as">AS — Addition or Subtraction:</b> Do these left to right: + −</p>
+        </div>
+
+        <div class="mnemonic-box">
+          <div class="mnemonic-title">🕵️ Detective's Memory Trick</div>
+          <div class="mnemonic-row">
+            <span class="mnemonic-word word-p"><span class="first-letter">P</span>lease</span>
+            <span class="mnemonic-word word-e"><span class="first-letter">E</span>xcuse</span>
+            <span class="mnemonic-word word-md"><span class="first-letter">M</span>y</span>
+            <span class="mnemonic-word word-md"><span class="first-letter">D</span>ear</span>
+            <span class="mnemonic-word word-as"><span class="first-letter">A</span>unt</span>
+            <span class="mnemonic-word word-as"><span class="first-letter">S</span>ally</span>
+          </div>
+          <p class="mnemonic-caption">The first letter of each word spells out the order: <strong>P-E-M-D-A-S</strong>!</p>
+        </div>
+
+        <div class="center" style="margin-top:8px;">
+          <button class="btn btn-outline btn-sm" id="pemdas-btn" onclick="stepReveal('pemdas')">Reveal Next 👉</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: Example 1 -->
+  <section class="screen" data-screen="4">
+    <div class="card">
+      <div class="card-badge">5</div>
+      <div class="card-inner">
+        <h2 class="heading">🔎 Example 1</h2>
+        <div class="expr-big">(3 + 2) × 4</div>
+        <div class="step-line" id="ex1-step1"><b class="step-label-p">Step 1 — Parentheses:</b> 3 + 2 = 5</div>
+        <div class="step-line" id="ex1-step2"><b class="step-label-md">Step 2 — Multiply:</b> 5 × 4 = 20</div>
+        <div class="center" id="ex1-answer-wrap" style="display:none;"><span class="answer-pill">Answer: 20 ✅</span></div>
+        <div class="center" style="margin-top:16px;">
+          <button class="btn btn-outline btn-sm" id="ex1-btn" onclick="stepReveal('ex1')">Reveal Step 1</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 6: Example 2 -->
+  <section class="screen" data-screen="5">
+    <div class="card">
+      <div class="card-badge">6</div>
+      <div class="card-inner">
+        <h2 class="heading">🏆 Example 2 — Level Up!</h2>
+        <div class="expr-big">2 × [3 + (4 − 2)]</div>
+        <div class="step-line" id="ex2-step1"><b class="step-label-p">Step 1 — Innermost parentheses:</b> 4 − 2 = 2 &nbsp;→&nbsp; 2 × [3 + 2]</div>
+        <div class="step-line" id="ex2-step2"><b class="step-label-p">Step 2 — Inside the brackets:</b> 3 + 2 = 5 &nbsp;→&nbsp; 2 × 5</div>
+        <div class="step-line" id="ex2-step3"><b class="step-label-md">Step 3 — Multiply:</b> 2 × 5 = 10</div>
+        <div class="center" id="ex2-answer-wrap" style="display:none;"><span class="answer-pill">Answer: 10 ✅</span></div>
+        <div class="center" style="margin-top:16px;">
+          <button class="btn btn-outline btn-sm" id="ex2-btn" onclick="stepReveal('ex2')">Reveal Step 1</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 7: Guided Practice -->
+  <section class="screen" data-screen="6">
+    <div class="card">
+      <div class="card-badge">7</div>
+      <div class="card-inner">
+        <h2 class="heading">🧩 Guided Practice — Let's Do It Together!</h2>
+
+        <div class="problem">
+          <div class="expr"><span class="num">1</span>(2 + 4) × 3 = ____</div>
+          <div class="answer-row">
+            <input type="text" id="gp1-input" inputmode="numeric" placeholder="?">
+            <button class="btn btn-sm" onclick="checkAnswer('gp1', 18)">Check</button>
+          </div>
+          <div class="feedback" id="gp1-feedback"></div>
+          <button class="link-btn" onclick="toggleSolution('gp1-sol')">Show steps</button>
+          <div class="solution-box" id="gp1-sol">
+            <b class="step-label-p">Step 1 — Parentheses:</b> 2 + 4 = 6<br>
+            <b class="step-label-md">Step 2 — Multiply:</b> 6 × 3 = 18<br>
+            <strong>Answer: 18</strong>
+          </div>
+        </div>
+
+        <div class="problem">
+          <div class="expr"><span class="num">2</span>6 + [2 × (3 + 1)] = ____</div>
+          <div class="answer-row">
+            <input type="text" id="gp2-input" inputmode="numeric" placeholder="?">
+            <button class="btn btn-sm" onclick="checkAnswer('gp2', 14)">Check</button>
+          </div>
+          <div class="feedback" id="gp2-feedback"></div>
+          <button class="link-btn" onclick="toggleSolution('gp2-sol')">Show steps</button>
+          <div class="solution-box" id="gp2-sol">
+            <b class="step-label-p">Step 1 — Parentheses:</b> 3 + 1 = 4<br>
+            <b class="step-label-p">Step 2 — Inside the brackets:</b> 2 × 4 = 8<br>
+            <b class="step-label-as">Step 3 — Add:</b> 6 + 8 = 14<br>
+            <strong>Answer: 14</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 8: You Try -->
+  <section class="screen" data-screen="7">
+    <div class="card">
+      <div class="card-badge">8</div>
+      <div class="card-inner">
+        <h2 class="heading">✏️ You Try! — Your Turn</h2>
+        <p class="muted">Solve each expression. Show your work on paper, then check your answer. You've got this! 🙌</p>
+
+        <div class="problem">
+          <div class="expr"><span class="num">1</span>(5 + 2) × 4 = ____</div>
+          <div class="answer-row">
+            <input type="text" id="yt1-input" inputmode="numeric" placeholder="?">
+            <button class="btn btn-sm" onclick="checkAnswer('yt1', 28)">Check</button>
+          </div>
+          <div class="feedback" id="yt1-feedback"></div>
+          <button class="link-btn" onclick="toggleSolution('yt1-sol')">Show solution</button>
+          <div class="solution-box" id="yt1-sol">
+            <b class="step-label-p">Step 1 — Parentheses:</b> 5 + 2 = 7<br>
+            <b class="step-label-md">Step 2 — Multiply:</b> 7 × 4 = 28<br>
+            <strong>Answer: 28</strong>
+          </div>
+        </div>
+
+        <div class="problem">
+          <div class="expr"><span class="num">2</span>8 + [3 × (2 + 1)] = ____</div>
+          <div class="answer-row">
+            <input type="text" id="yt2-input" inputmode="numeric" placeholder="?">
+            <button class="btn btn-sm" onclick="checkAnswer('yt2', 17)">Check</button>
+          </div>
+          <div class="feedback" id="yt2-feedback"></div>
+          <button class="link-btn" onclick="toggleSolution('yt2-sol')">Show solution</button>
+          <div class="solution-box" id="yt2-sol">
+            <b class="step-label-p">Step 1 — Parentheses:</b> 2 + 1 = 3<br>
+            <b class="step-label-p">Step 2 — Inside the brackets:</b> 3 × 3 = 9<br>
+            <b class="step-label-as">Step 3 — Add:</b> 8 + 9 = 17<br>
+            <strong>Answer: 17</strong>
+          </div>
+        </div>
+
+        <div class="problem">
+          <div class="expr"><span class="num">3</span>3 × [2 + (7 − 4)] = ____</div>
+          <div class="answer-row">
+            <input type="text" id="yt3-input" inputmode="numeric" placeholder="?">
+            <button class="btn btn-sm" onclick="checkAnswer('yt3', 15)">Check</button>
+          </div>
+          <div class="feedback" id="yt3-feedback"></div>
+          <button class="link-btn" onclick="toggleSolution('yt3-sol')">Show solution</button>
+          <div class="solution-box" id="yt3-sol">
+            <b class="step-label-p">Step 1 — Parentheses:</b> 7 − 4 = 3<br>
+            <b class="step-label-p">Step 2 — Inside the brackets:</b> 2 + 3 = 5<br>
+            <b class="step-label-md">Step 3 — Multiply:</b> 3 × 5 = 15<br>
+            <strong>Answer: 15</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 9: Quiz -->
+  <section class="screen" data-screen="8">
+    <div class="card">
+      <div class="card-badge">9</div>
+      <div class="card-inner">
+        <h2 class="heading">🎉 Exit Ticket — Detective Quiz!</h2>
+        <p class="lead">Let's see what you learned! Answer all 5 questions, then submit. 🌟</p>
+        <div id="quizWrap"></div>
+        <div class="center" style="margin-top:10px;">
+          <button class="btn btn-gold" id="submitQuizBtn" onclick="submitQuiz()">Submit Quiz</button>
+        </div>
+        <div id="quizResult" style="display:none; margin-top:18px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 10: Great Job -->
+  <section class="screen" data-screen="9">
+    <div class="card">
+      <div class="card-badge">10</div>
+      <div class="card-inner">
+        <div class="trophy">🏆🕵️‍♂️👍</div>
+        <h1 class="title">Amazing Work, Math Detectives!</h1>
+        <p class="lead center">You followed the clues, used PEMDAS, and solved the mystery!</p>
+        <div class="score-banner" id="finalScoreBanner">
+          <div class="msg">Take the quiz on the previous screen to see your score here.</div>
+        </div>
+        <p class="lead center" style="color:var(--navy);">Remember: Good math detectives follow the order! 🧭</p>
+        <p class="lead center">See you next time! 😊</p>
+        <div class="center" style="margin-top:20px;">
+          <button class="btn btn-outline" onclick="restartLesson()">🔁 Restart the Case</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="nav-row">
+    <button class="btn btn-outline btn-sm" id="backBtn" onclick="prevScreen()">← Back</button>
+    <button class="btn btn-sm" id="nextBtn" onclick="nextScreen()">Next →</button>
+  </div>
+
+</div>
+
+<script>
+  var TOTAL = 10;
+  var current = 0;
+  var visited = new Array(TOTAL).fill(false);
+
+  var quizData = [
+    {
+      q: 'What does the "P" in PEMDAS stand for?',
+      options: ["Product", "Parentheses", "Power", "Positive"],
+      correct: 1,
+      explain: "P stands for Parentheses — always solve what's inside them first."
+    },
+    {
+      q: "12 ÷ 3 × 2 = ?",
+      options: ["8", "2", "18", "72"],
+      correct: 0,
+      explain: "Multiplication and division are done left to right: 12 ÷ 3 = 4, then 4 × 2 = 8."
+    },
+    {
+      q: "Evaluate: 5 + (6 − 2) × 3",
+      options: ["27", "21", "17", "9"],
+      correct: 2,
+      explain: "6 − 2 = 4, then 4 × 3 = 12, then 5 + 12 = 17."
+    },
+    {
+      q: "Evaluate: 2³ + 4 × (5 − 3)",
+      options: ["14", "24", "10", "16"],
+      correct: 3,
+      explain: "2³ = 8, 5 − 3 = 2, 4 × 2 = 8, then 8 + 8 = 16."
+    },
+    {
+      q: "Which expression equals 20?",
+      options: ["(2 + 3) × 4", "2 + 3 × 4", "2 × 3 + 4", "2 + (3 + 4)"],
+      correct: 0,
+      explain: "(2 + 3) × 4 = 5 × 4 = 20."
+    }
+  ];
+  var quizAnswers = new Array(quizData.length).fill(null);
+  var quizSubmitted = false;
+
+  var revealCounts = { think:2, pemdas:4, ex1:2, ex2:3 };
+
+  function buildDots(){
+    var wrap = document.getElementById('dots');
+    wrap.innerHTML = '';
+    for (var i = 0; i < TOTAL; i++){
+      var d = document.createElement('div');
+      d.className = 'dot';
+      d.setAttribute('data-i', i);
+      d.onclick = (function(idx){ return function(){ goTo(idx); }; })(i);
+      wrap.appendChild(d);
+    }
+  }
+
+  function renderQuiz(){
+    var wrap = document.getElementById('quizWrap');
+    wrap.innerHTML = '';
+    quizData.forEach(function(item, qi){
+      var box = document.createElement('div');
+      box.className = 'quiz-q';
+      var qt = document.createElement('div');
+      qt.className = 'qtext';
+      qt.textContent = (qi + 1) + '. ' + item.q;
+      box.appendChild(qt);
+
+      item.options.forEach(function(opt, oi){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt';
+        b.textContent = opt;
+        b.onclick = function(){ selectQuizOption(qi, oi); };
+        b.id = 'quiz-' + qi + '-' + oi;
+        box.appendChild(b);
+      });
+
+      var ex = document.createElement('div');
+      ex.className = 'quiz-explain';
+      ex.id = 'quiz-explain-' + qi;
+      ex.textContent = item.explain;
+      box.appendChild(ex);
+
+      wrap.appendChild(box);
+    });
+  }
+
+  function selectQuizOption(qi, oi){
+    if (quizSubmitted) return;
+    quizAnswers[qi] = oi;
+    for (var i = 0; i < quizData[qi].options.length; i++){
+      var el = document.getElementById('quiz-' + qi + '-' + i);
+      el.classList.toggle('selected', i === oi);
+    }
+  }
+
+  function submitQuiz(){
+    var unanswered = quizAnswers.indexOf(null);
+    if (unanswered !== -1){
+      alert('Please answer question ' + (unanswered + 1) + ' before submitting.');
+      return;
+    }
+    quizSubmitted = true;
+    var score = 0;
+    quizData.forEach(function(item, qi){
+      var chosen = quizAnswers[qi];
+      if (chosen === item.correct) score++;
+      for (var i = 0; i < item.options.length; i++){
+        var el = document.getElementById('quiz-' + qi + '-' + i);
+        el.disabled = true;
+        if (i === item.correct){
+          el.classList.add('correct-answer');
+        } else if (i === chosen){
+          el.classList.add('wrong-answer');
+        }
+      }
+      document.getElementById('quiz-explain-' + qi).classList.add('show');
+    });
+
+    document.getElementById('submitQuizBtn').style.display = 'none';
+
+    var resultDiv = document.getElementById('quizResult');
+    var msg;
+    if (score === quizData.length){ msg = "🏅 Master Detective! Perfect score!"; }
+    else if (score >= 3){ msg = "🕵️ Great detective work!"; }
+    else { msg = "🔍 Good try — review the clues and try again anytime!"; }
+    resultDiv.innerHTML = '<div class="score-banner"><div class="big">' + score + ' / ' + quizData.length + '</div><div class="msg">' + msg + '</div></div>';
+    resultDiv.style.display = 'block';
+
+    updateFinalScreen(score);
+  }
+
+  function updateFinalScreen(score){
+    var banner = document.getElementById('finalScoreBanner');
+    var msg;
+    if (score === quizData.length){ msg = "🏅 Master Detective — Perfect Score: " + score + " / " + quizData.length; }
+    else if (score >= 3){ msg = "🕵️ Great detective work! Score: " + score + " / " + quizData.length; }
+    else { msg = "🔍 Score: " + score + " / " + quizData.length + " — keep practicing, detective!"; }
+    banner.innerHTML = '<div class="big">' + score + ' / ' + quizData.length + '</div><div class="msg">' + msg + '</div>';
+  }
+
+  function thinkChoice(val){
+    var box = document.getElementById('thinkReveal');
+    box.classList.add('show');
+    box.innerHTML = "Detectives always follow the clues in order! Multiplication happens before addition, so <strong>2 + (3 × 4) = 14</strong> is mathematically correct. The rule that tells us this order is called <strong>PEMDAS</strong> — let's learn it on the next page.";
+  }
+
+  var stairOrder = ['stairP', 'stairE', 'stairMD', 'stairAS'];
+  function moveClimber(n, animate){
+    var blockId = stairOrder[n - 1];
+    var block = blockId && document.getElementById(blockId);
+    var climber = document.getElementById('stairClimber');
+    if (!block || !climber) return;
+    block.appendChild(climber);
+    if (animate){
+      climber.classList.remove('hop');
+      void climber.offsetWidth;
+      climber.classList.add('hop');
+      setTimeout(function(){ climber.classList.remove('hop'); }, 600);
+    }
+  }
+
+  function stepReveal(prefix){
+    var steps = revealCounts[prefix];
+    var btn = document.getElementById(prefix + '-btn');
+    var n = parseInt(btn.getAttribute('data-n') || '0', 10);
+    n++;
+    var stepEl = document.getElementById(prefix + '-step' + n) || document.getElementById(prefix + '-part' + n);
+    if (stepEl) stepEl.classList.add('show');
+    btn.setAttribute('data-n', n);
+    if (prefix === 'pemdas') moveClimber(n, true);
+    var isExample = (prefix === 'ex1' || prefix === 'ex2');
+    if (n >= steps){
+      var answerWrap = document.getElementById(prefix + '-answer-wrap');
+      if (answerWrap) answerWrap.style.display = 'block';
+      btn.style.display = 'none';
+    } else {
+      btn.textContent = isExample ? ('Reveal Step ' + (n + 1)) : 'Reveal Next 👉';
+    }
+  }
+
+  function checkAnswer(id, correctVal){
+    var input = document.getElementById(id + '-input');
+    var fb = document.getElementById(id + '-feedback');
+    var raw = (input.value || '').trim();
+    var val = parseFloat(raw);
+    fb.classList.remove('correct', 'incorrect');
+    fb.classList.add('show');
+    if (raw !== '' && !isNaN(val) && val === correctVal){
+      fb.classList.add('correct');
+      fb.innerHTML = '✅ Correct! Great detective work.';
+    } else {
+      fb.classList.add('incorrect');
+      fb.innerHTML = '❌ Not quite — try again, or click "Show steps" for a hint.';
+    }
+  }
+
+  function toggleSolution(id){
+    var el = document.getElementById(id);
+    el.classList.toggle('show');
+  }
+
+  function updateNav(){
+    document.getElementById('counter').textContent = 'Screen ' + (current + 1) + ' of ' + TOTAL;
+    var dots = document.querySelectorAll('.dot');
+    dots.forEach(function(d, i){
+      d.classList.toggle('current', i === current);
+      d.classList.toggle('visited', visited[i] && i !== current);
+    });
+    document.getElementById('backBtn').disabled = (current === 0);
+    var nextBtn = document.getElementById('nextBtn');
+    if (current === TOTAL - 1){
+      nextBtn.textContent = 'Finish';
+      nextBtn.disabled = true;
+    } else {
+      nextBtn.textContent = 'Next →';
+      nextBtn.disabled = false;
+    }
+  }
+
+  function showScreen(n){
+    var screens = document.querySelectorAll('.screen');
+    screens.forEach(function(s){
+      s.classList.toggle('active', parseInt(s.getAttribute('data-screen'), 10) === n);
+    });
+    current = n;
+    visited[n] = true;
+    updateNav();
+    var sidebar = document.getElementById('pemdasSidebar');
+    var showSidebar = (n === 4 || n === 5 || n === 6 || n === 7); // pages 5, 6, 7, 8
+    sidebar.classList.toggle('visible', showSidebar);
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function goTo(n){
+    if (n < 0 || n >= TOTAL) return;
+    showScreen(n);
+  }
+  function nextScreen(){ if (current < TOTAL - 1) showScreen(current + 1); }
+  function prevScreen(){ if (current > 0) showScreen(current - 1); }
+
+  function restartLesson(){
+    quizAnswers = new Array(quizData.length).fill(null);
+    quizSubmitted = false;
+    document.getElementById('submitQuizBtn').style.display = 'inline-block';
+    document.getElementById('quizResult').style.display = 'none';
+    renderQuiz();
+
+    ['gp1','gp2','yt1','yt2','yt3'].forEach(function(id){
+      document.getElementById(id + '-input').value = '';
+      var fb = document.getElementById(id + '-feedback');
+      fb.classList.remove('show','correct','incorrect');
+      var sol = document.getElementById(id + '-sol');
+      if (sol) sol.classList.remove('show');
+    });
+
+    Object.keys(revealCounts).forEach(function(prefix){
+      var steps = revealCounts[prefix];
+      var isExample = (prefix === 'ex1' || prefix === 'ex2');
+      for (var i = 1; i <= steps; i++){
+        var el = document.getElementById(prefix + '-step' + i) || document.getElementById(prefix + '-part' + i);
+        if (el) el.classList.remove('show');
+      }
+      var answerWrap = document.getElementById(prefix + '-answer-wrap');
+      if (answerWrap) answerWrap.style.display = 'none';
+      var btn = document.getElementById(prefix + '-btn');
+      btn.setAttribute('data-n', '0');
+      btn.textContent = isExample ? 'Reveal Step 1' : 'Reveal Next 👉';
+      btn.style.display = 'inline-block';
+    });
+    moveClimber(1, false);
+
+    var thinkBox = document.getElementById('thinkReveal');
+    thinkBox.classList.remove('show');
+    thinkBox.innerHTML = '';
+
+    visited = new Array(TOTAL).fill(false);
+    showScreen(0);
+  }
+
+  buildDots();
+  renderQuiz();
+  showScreen(0);
+</script>
+</body>
+</html>
